@@ -27,7 +27,10 @@ Assigning a global constant `yield_stress` in MOOSE causes **both** phases to yi
    ```
 
    Mathematically, the spatially varying yield stress $\sigma_y(\mathbf{x})$ is defined as:
-   $$ \sigma_y(\eta, \phi) = \sigma_{y,\text{elec}} \cdot h(\eta) + \sigma_{y,\text{LLZO}} \cdot h_\phi(\phi) $$
+
+   ```math
+   \sigma_y(\eta, \phi) = \sigma_{y,\text{elec}} \cdot h(\eta) + \sigma_{y,\text{LLZO}} \cdot h_\phi(\phi)
+   ```
 
    - **In the Electrode**: $\sigma_y = 0.36 \cdot 1 + 10^6 \cdot 0 = \mathbf{0.36}$ (Allows $J_2$ plasticity).
    - **In the LLZO**: $\sigma_y = 0.36 \cdot 0 + 10^6 \cdot 1 = \mathbf{1,000,000}$ (Effectively prevents any plastic yielding, ensuring purely elastic behavior).
@@ -40,8 +43,13 @@ The mechanical response is governed by classical $J_2$ (von Mises) isotropic pla
 
 ### 1. Strain Decomposition
 The total incremental strain is additively decomposed into elastic, plastic, and eigenstrain (e.g., concentration-induced swelling) components:
-$$ \Delta \boldsymbol{\varepsilon}_{\text{mech}} = \Delta \boldsymbol{\varepsilon}_{\text{total}} - \Delta \boldsymbol{\varepsilon}^* $$
-$$ \Delta \boldsymbol{\varepsilon}_{\text{mech}} = \Delta \boldsymbol{\varepsilon}^e + \Delta \boldsymbol{\varepsilon}^p $$
+
+```math
+\Delta \boldsymbol{\varepsilon}_{\text{mech}} = \Delta \boldsymbol{\varepsilon}_{\text{total}} - \Delta \boldsymbol{\varepsilon}^*
+```
+```math
+\Delta \boldsymbol{\varepsilon}_{\text{mech}} = \Delta \boldsymbol{\varepsilon}^e + \Delta \boldsymbol{\varepsilon}^p
+```
 
 where:
 - $\Delta \boldsymbol{\varepsilon}_{\text{mech}}$ is the mechanical strain increment
@@ -50,22 +58,37 @@ where:
 
 ### 2. Elastic Predictor
 The trial stress is computed assuming a purely elastic step:
-$$ \boldsymbol{\sigma}^{\text{trial}} = \boldsymbol{\sigma}_n + \mathbb{C}(\eta, \phi) : \Delta \boldsymbol{\varepsilon}_{\text{mech}} $$
+
+```math
+\boldsymbol{\sigma}^{\text{trial}} = \boldsymbol{\sigma}_n + \mathbb{C}(\eta, \phi) : \Delta \boldsymbol{\varepsilon}_{\text{mech}}
+```
 
 where:
 - $\boldsymbol{\sigma}_n$ is the stress at the previous time step
 - $\mathbb{C}(\eta, \phi)$ is the phase-interpolated isotropic elasticity tensor, defined as:
-  $$ \mathbb{C}(\eta, \phi) = h(\eta) \mathbb{C}_{\text{elec}} + (1-h(\eta))\Big[h_\phi(\phi) \mathbb{C}_{\text{LLZO}} + (1-h_\phi(\phi)) \mathbb{C}_{\text{liquid}}\Big] $$
+
+```math
+\mathbb{C}(\eta, \phi) = h(\eta) \mathbb{C}_{\text{elec}} + (1-h(\eta))\Big[h_\phi(\phi) \mathbb{C}_{\text{LLZO}} + (1-h_\phi(\phi)) \mathbb{C}_{\text{liquid}}\Big]
+```
 
 ### 3. Yield Function with Phase Dependence
 The von Mises equivalent stress $\sigma_{\text{vm}}$ is evaluated from the deviatoric stress tensor $\mathbf{s} = \boldsymbol{\sigma} - \frac{1}{3}\text{tr}(\boldsymbol{\sigma})\mathbf{I}$:
-$$ \sigma_{\text{vm}} = \sqrt{\frac{3}{2} \mathbf{s} : \mathbf{s}} $$
+
+```math
+\sigma_{\text{vm}} = \sqrt{\frac{3}{2} \mathbf{s} : \mathbf{s}}
+```
 
 The yield function $f$ incorporates the **phase-dependent yield stress** and linear isotropic hardening:
-$$ f(\boldsymbol{\sigma}, \bar{\varepsilon}^p, \eta, \phi) = \sigma_{\text{vm}} - \Big( \sigma_y(\eta, \phi) + H \bar{\varepsilon}^p \Big) \leq 0 $$
+
+```math
+f(\boldsymbol{\sigma}, \bar{\varepsilon}^p, \eta, \phi) = \sigma_{\text{vm}} - \Big( \sigma_y(\eta, \phi) + H \bar{\varepsilon}^p \Big) \leq 0
+```
 
 Expanding the phase-dependent yield stress:
-$$ f = \sigma_{\text{vm}} - \Big( \sigma_{y,\text{elec}} \cdot h(\eta) + \sigma_{y,\text{LLZO}} \cdot h_\phi(\phi) + H \bar{\varepsilon}^p \Big) \leq 0 $$
+
+```math
+f = \sigma_{\text{vm}} - \Big( \sigma_{y,\text{elec}} \cdot h(\eta) + \sigma_{y,\text{LLZO}} \cdot h_\phi(\phi) + H \bar{\varepsilon}^p \Big) \leq 0
+```
 
 where:
 - $\bar{\varepsilon}^p$ is the accumulated equivalent plastic strain (`effective_plastic_strain` in MOOSE)
@@ -79,7 +102,10 @@ where:
 
 ### 4. Plastic Flow Rule (Radial Return Mapping)
 When $f > 0$, the material yields. The plastic strain increment is determined by the **associative flow rule**:
-$$ \Delta \boldsymbol{\varepsilon}^p = \Delta \gamma \frac{\partial f}{\partial \boldsymbol{\sigma}} = \Delta \gamma \frac{3}{2} \frac{\mathbf{s}^{\text{trial}}}{\sigma_{\text{vm}}^{\text{trial}}} $$
+
+```math
+\Delta \boldsymbol{\varepsilon}^p = \Delta \gamma \frac{\partial f}{\partial \boldsymbol{\sigma}} = \Delta \gamma \frac{3}{2} \frac{\mathbf{s}^{\text{trial}}}{\sigma_{\text{vm}}^{\text{trial}}}
+```
 
 where:
 - $\Delta \gamma$ is the plastic multiplier (consistency parameter)
@@ -87,15 +113,24 @@ where:
 - $\sigma_{\text{vm}}^{\text{trial}}$ is the von Mises stress from the trial state
 
 The plastic multiplier $\Delta \gamma$ is solved iteratively to satisfy the **consistency condition** $f = 0$:
-$$ \Delta \gamma = \frac{\sigma_{\text{vm}}^{\text{trial}} - \Big(\sigma_y(\eta, \phi) + H \bar{\varepsilon}_n^p\Big)}{3G + H} $$
+
+```math
+\Delta \gamma = \frac{\sigma_{\text{vm}}^{\text{trial}} - \Big(\sigma_y(\eta, \phi) + H \bar{\varepsilon}_n^p\Big)}{3G + H}
+```
 
 where $G$ is the shear modulus.
 
 The stress is then updated (returned) to the yield surface:
-$$ \boldsymbol{\sigma}_{n+1} = \boldsymbol{\sigma}^{\text{trial}} - 2G \Delta \gamma \frac{3}{2} \frac{\mathbf{s}^{\text{trial}}}{\sigma_{\text{vm}}^{\text{trial}}} $$
+
+```math
+\boldsymbol{\sigma}_{n+1} = \boldsymbol{\sigma}^{\text{trial}} - 2G \Delta \gamma \frac{3}{2} \frac{\mathbf{s}^{\text{trial}}}{\sigma_{\text{vm}}^{\text{trial}}}
+```
 
 The accumulated plastic strain is updated as:
-$$ \bar{\varepsilon}_{n+1}^p = \bar{\varepsilon}_n^p + \Delta \gamma $$
+
+```math
+\bar{\varepsilon}_{n+1}^p = \bar{\varepsilon}_n^p + \Delta \gamma
+```
 
 ---
 
@@ -111,15 +146,25 @@ $$ \bar{\varepsilon}_{n+1}^p = \bar{\varepsilon}_n^p + \Delta \gamma $$
 
 ### 2. Chemo-Mechanical Coupling
 - **Eigenstrain**: Concentration-induced and phase-transformation-induced volumetric expansion is applied primarily to the electrode phase via the $h(\eta)$ prefactor:
-  $$ \boldsymbol{\varepsilon}^* = h(\eta) \cdot \boldsymbol{\varepsilon}^*_{\text{base}} $$
+
+  ```math
+  \boldsymbol{\varepsilon}^* = h(\eta) \cdot \boldsymbol{\varepsilon}^*_{\text{base}}
+  ```
+
 - **Elastic Properties**: Young's modulus ($E_{\text{eff}}$) and Poisson's ratio ($\nu_{\text{eff}}$) are interpolated across phases using the switching functions:
-  $$ E_{\text{eff}} = h(\eta) E_{\text{elec}} + (1-h(\eta))\Big[h_\phi(\phi) E_{\text{LLZO}} + (1-h_\phi(\phi)) E_{\text{liquid}}\Big] $$
+
+  ```math
+  E_{\text{eff}} = h(\eta) E_{\text{elec}} + (1-h(\eta))\Big[h_\phi(\phi) E_{\text{LLZO}} + (1-h_\phi(\phi)) E_{\text{liquid}}\Big]
+  ```
 
 ### 3. Plastic Free Energy
-Currently, the plastic work term is defined but deactivated for thermodynamic feedback:
-$$ F_{\text{mech}} = F_{\text{el}} + \frac{1}{2} H (\bar{\varepsilon}^p)^2 $$
+The plastic work term is defined but deactivated for thermodynamic feedback:
 
-In the input file, $H$ is set to `0` in `elastic_plastic_free_energy`, meaning plastic dissipation is tracked (`viz_ep`) but does not yet alter the chemical potential driving phase evolution.
+```math
+F_{\text{mech}} = F_{\text{el}} + \frac{1}{2} H (\bar{\varepsilon}^p)^2
+```
+
+In the input file, $H$ is set to `0` in `elastic_plastic_free_energy`, meaning plastic dissipation is tracked (`viz_ep`) but does not alter the chemical potential driving phase evolution.
 
 ---
 
