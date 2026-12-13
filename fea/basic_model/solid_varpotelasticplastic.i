@@ -1,4 +1,6 @@
 # Lily 2026/10/15 J2von Misese plastic page 146-149（book/Introduction）2.7lawcreepstress-10/26J2 plastic(no hardness and no creep)
+#  The IsotropicPlasticityStressUpdate object does not automatically know which phase is the electrode and which is the LLZO. As a result, both the lithium electrode and the LLZO electrolyte will undergo 
+# J2  plasticity once the von Mises stress reaches 0.36.
 
 [GlobalParams]
   seed = 12345
