@@ -1,1 +1,5 @@
 
+# Phase Field Models of Elastoplasticity in Batteries with Hybrid Electrolytes 
+
+1. Basic Model: The yield stress is assumed to have a constant value in both Li electrode and LLZO (solid electrolyte).
+2. 
