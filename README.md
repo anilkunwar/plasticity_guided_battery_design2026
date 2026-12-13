@@ -1,1 +1,1 @@
-# plasticity_guided_battery_design2026
+# Plasticity Guided Battery Design 2026
