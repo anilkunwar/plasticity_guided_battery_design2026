@@ -1,6 +1,6 @@
 # Plasticity Guided Battery Design 2026
 
-Authors:
+Contributors:
 
 1. Anil Kunwar
    
