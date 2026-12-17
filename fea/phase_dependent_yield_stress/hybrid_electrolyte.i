@@ -513,7 +513,7 @@
   # in the previous definition, the yield stress of both electrode and LLZO is defined equal and so both materials undergo plastic deformation
   ##########################
   # [./plas]
-  # type = IsotropicPlasticityStressUpdate
+  # type = PhaseFieldIsotropicPlasticityStressUpdate
   ##  yield_stress = 0.09#plastic1
   # yield_stress = 0.36#plastic2
    #hardening_constant = 100
