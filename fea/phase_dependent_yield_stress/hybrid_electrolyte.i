@@ -496,8 +496,8 @@
   [./yield_stress_prop]
     type = ParsedMaterial
     property_name = yield_stress_prop
-    expression = '0.36 * h(eta) + 1e6 * h_phi(phi)'
-    material_property_names = 'h(eta) h_phi(phi)'
+    expression = '0.36 * h + 1e6 * h_phi'
+    material_property_names = 'h h_phi'
     outputs = exodus
   [../]
   #######################################
