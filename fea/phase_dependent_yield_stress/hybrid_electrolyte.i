@@ -501,8 +501,10 @@
     outputs = exodus
   [../]
   #######################################
+  # Kernel that can accept yield stress as a function of order parameters
+  ##########################################3
   [./plas]
-    type = IsotropicPlasticityStressUpdate
+    type = PhaseFieldIsotropicPlasticityStressUpdate
     # Using the phase-dependent property instead of a constant
     yield_stress = yield_stress_prop # the phase-dependent yield stress will cause only the electrode to undergo the plastic deformation
     hardening_constant = 100
@@ -513,7 +515,7 @@
   # in the previous definition, the yield stress of both electrode and LLZO is defined equal and so both materials undergo plastic deformation
   ##########################
   # [./plas]
-  # type = PhaseFieldIsotropicPlasticityStressUpdate
+  # type = IsotropicPlasticityStressUpdate
   ##  yield_stress = 0.09#plastic1
   # yield_stress = 0.36#plastic2
    #hardening_constant = 100
